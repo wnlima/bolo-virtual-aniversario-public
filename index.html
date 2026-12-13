@@ -64,6 +64,7 @@ let faceMesh, camera;
 let mouthOpen = false;
 let lastBlow = 0;
 const THRESH = 28;
+let camReady = false;
 
 function startAll() {
   document.getElementById('startBtn').classList.add('hidden);
@@ -94,7 +95,7 @@ function loopAudio() {
   const fill = Math.min(100, (avg / 60) * 100);
   document.getElementById('blowFill').style.width = fill + '%';
   const now = Date.now();
-  if (avg > THRESH && mouthOpen && now - lastBlow > 900) {
+  if (avg > THRESH && (mouthOpen || !camReady) && now - lastBlow > 900) {
     lastBlow = now;
     extinguishOne();
   }
@@ -102,13 +103,20 @@ function loopAudio() {
 }
 
 async function startCam() {
-  const video = document.getElementById('camVideo);
-  faceMesh = new FaceMesh({ locateFile: f => `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/${f}` });
-  faceMesh.setOptions({ maxNumFaces: 1, refineLandmarks: true, minDetectionConfidence: 0.5, minTrackingConfidence: 0.5 });
-  faceMesh.onResults(onFace);
-  camera = new Camera(video, { onFrame: async () => { await faceMesh.send({ image: video }); }, width: 320, height: 240 });
-  await camera.start();
-  document.getElementById('camDot').classList.add('on);
+  try {
+    if (typeof FaceMesh === 'undefined' || typeof Camera === 'undefined') throw new Error('MediaPipe indisponível);
+    const video = document.getElementById('camVideo);
+    faceMesh = new FaceMesh({ locateFile: f => 'https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/' + f });
+    faceMesh.setOptions({ maxNumFaces: 1, refineLandmarks: true, minDetectionConfidence: 0.5, minTrackingConfidence: 0.5 });
+    faceMesh.onResults(onFace);
+    camera = new Camera(video, { onFrame: async () => { await faceMesh.send({ image: video }); }, width: 320, height: 240 });
+    await camera.start();
+    document.getElementById('camDot').classList.add('on);
+    camReady = true;
+  } catch (e) {
+    document.getElementById('msg').textContent = 'Câmera falhou, modo só microfone ativo.';
+    camReady = false;
+  }
 }
 
 function onFace(results) {
@@ -133,11 +141,11 @@ function extinguishOne() {
   flame.parentElement.appendChild(smoke);
   setTimeout(() => smoke.remove(), 1600);
   blown++;
-  document.getElementById('msg').textContent = blown === TOTAL ? 'Parabéns! 🎉' : `Velinha ${blown} apagada! Mais ${TOTAL - blown}`;
+  document.getElementById('msg').textContent = blown === TOTAL ? 'Parabéns!' : 'Velinha ' + blown + ' apagada! Mais ' + (TOTAL - blown);
   if (blown === TOTAL) {
     launchConfetti();
     setTimeout(() => {
-      document.getElementById('msg').textContent = 'Feliz aniversário, meu amor! ❤️';
+      document.getElementById('msg').textContent = 'Feliz aniversário, meu amor!';
       document.getElementById('title').textContent = 'Te amo!';
     }, 2500);
   }
