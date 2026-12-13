@@ -12,6 +12,6 @@ status:
 publicar:
 	git remote set-url origin git@github.com:wnlima/bolo-virtual-aniversario-public.git
 	git add index.html README.md Makefile
-	git diff --cached --quiet || git commit -m "feat: refaz bolo virtual do zero com sensores mobile, fisica 60fps e surpresa"
+	git diff --cached --quiet || git commit -m "fix: elimina auto-extincao, adiciona controles de mic e FaceLandmarker"
 	git push origin main
 	@echo "✅ Publicado! Acompanhe o GitHub Pages em: https://wnlima.github.io/bolo-virtual-aniversario-public/"
