@@ -23,14 +23,19 @@
   .cake-base::after { content:''; position:absolute; top:-55px; left:50%; transform:translateX(-50%); width:180px; height:40px; background:linear-gradient(180deg,#ffb3c6,#ff8fb3); border-radius:25px 25px 8px 8px; }
   .candle { position:absolute; bottom:165px; width:10px; height:50px; background:linear-gradient(180deg,#fff,#f0f0f0); border-radius:3px 3px 0 0; z-index:2; }
   .candle.left { left:calc(50% - 70px); } .candle.center { left:calc(50% - 5px); } .candle.right { left:calc(50% + 60px); }
-  .flame { position:absolute; top:-22px; left:50%; transform:translateX(-50%); width:14px; height:22px; background:radial-gradient(ellipse at 50% 80%, #ffeb3b 0%, #ff9800 45%, #ff5722 100%); border-radius:50% 50% 50% 50% / 60% 60% 40% 40%; animation:flicker 0.4s infinite alternate; z-index:3; }
-  .flame.out { animation:none; background:radial-gradient(ellipse at 50% 80%, #bbb 0%, #999 100%); transform:translateX(-50%) scaleY(0.3); opacity:0.5; transition:all 0.6s ease; }
+  .flame { position:absolute; top:-22px; left:50%; width:14px; height:22px; background:radial-gradient(ellipse at 50% 80%, #ffeb3b 0%, #ff9800 45%, #ff5722 100%); border-radius:50% 50% 50% 50% / 60% 60% 40% 40%; z-index:3; transform:translateX(-50%); transition: transform 0.15s ease, opacity 0.3s ease, background 0.3s ease; }
+  .flame.flicker { animation:flicker 0.4s infinite alternate; }
+  .flame.struggling { animation:struggle 0.15s infinite alternate; background:radial-gradient(ellipse at 50% 80%, #ffd54f 0%, #ff8a65 45%, #e64a19 100%); }
+  .flame.out { animation:none; background:radial-gradient(ellipse at 50% 80%, #bbb 0%, #999 100%); transform:translateX(-50%) scaleY(0.3); opacity:0.5; }
   .smoke { position:absolute; top:-40px; left:50%; transform:translateX(-50%); width:8px; height:8px; background:rgba(200,200,200,0.5); border-radius:50%; animation:smokeRise 1.5s ease-out forwards; z-index:3; pointer-events:none; }
   @keyframes flicker { 0%{transform:translateX(-50%) scale(1) rotate(-3deg)} 100%{transform:translateX(-50%) scale(1.15) rotate(3deg)} }
+  @keyframes struggle { 0%{transform:translateX(-50%) scale(0.7) rotate(-8deg)} 100%{transform:translateX(-50%) scale(1.1) rotate(8deg)} }
   @keyframes smokeRise { 0%{opacity:0.6; transform:translateX(-50%) translateY(0) scale(1)} 100%{opacity:0; transform:translateX(-50%) translateY(-40px) scale(2.5)} }
   #blowBar { position:absolute; bottom:30px; left:50%; transform:translateX(-50%); width:min(80vw, 300px); height:14px; background:rgba(255,255,255,0.15); border-radius:7px; overflow:hidden; z-index:5; }
   #blowFill { height:100%; width:0%; background:linear-gradient(90deg,#4fc3f7,#29b6f6); border-radius:7px; transition:width 0.1s linear; }
-  #msg { position:absolute; bottom:60px; left:50%; transform:translateX(-50%); color:#fff; font-size:15px; text-align:center; z-index:5; text-shadow:0 2px 8px rgba(0,0,0,0.6); min-height:22px; }
+  #effortBar { position:absolute; bottom:52px; left:50%; transform:translateX(-50%); width:min(80vw, 300px); height:6px; background:rgba(255,255,255,0.1); border-radius:3px; overflow:hidden; z-index:5; }
+  #effortFill { height:100%; width:0%; background:linear-gradient(90deg,#ff6b9d,#e84393); border-radius:3px; transition:width 0.2s linear; }
+  #msg { position:absolute; bottom:72px; left:50%; transform:translateX(-50%); color:#fff; font-size:15px; text-align:center; z-index:5; text-shadow:0 2px 8px rgba(0,0,0,0.6); min-height:22px; }
   #confettiCanvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:10; }
   #startBtn { position:absolute; z-index:20; padding:16px 40px; font-size:18px; font-weight:bold; color:#fff; background:linear-gradient(135deg,#e84393,#fd79a8); border:none; border-radius:30px; cursor:pointer; box-shadow:0 8px 30px rgba(232,67,147,0.5); animation:glow 2s infinite; }
   @keyframes glow { 0%,100%{box-shadow:0 8px 30px rgba(232,67,147,0.5)} 50%{box-shadow:0 8px 50px rgba(253,121,168,0.8)} }
@@ -41,16 +46,17 @@
 <body>
 <div id="app">
   <div id="title">Feliz Aniversário!</div>
-  <div id="status"><span class="dot" id="micDot"></span>mic <span class="dot" id="camDot" style="margin-left:10px"></span>cam</div>
+  <div id="status"><span class="dot" id="micDot"></span>mic <span class="dot" id="camDot" style="margin-left:10px"></span>cam <span class="dot" id="accDot" style="margin-left:10px"></span>acc</div>
   <div id="videoWrap"><video id="camVideo" playsinline></video></div>
   <div id="cakeStage">
     <div class="cake">
       <div class="cake-base"></div>
-      <div class="candle left"><div class="flame" id="f1"></div></div>
-      <div class="candle center"><div class="flame" id="f2"></div></div>
-      <div class="candle right"><div class="flame" id="f3"></div></div>
+      <div class="candle left"><div class="flame flicker" id="f1"></div></div>
+      <div class="candle center"><div class="flame flicker" id="f2"></div></div>
+      <div class="candle right"><div class="flame flicker" id="f3"></div></div>
     </div>
   </div>
+  <div id="effortBar"><div id="effortFill"></div></div>
   <div id="blowBar"><div id="blowFill"></div></div>
   <div id="msg">Toque em iniciar e sopre nas velinhas!</div>
   <button id="startBtn" onclick="startAll()">Iniciar</button>
@@ -63,12 +69,19 @@ let audioCtx, analyser, micStream, dataArray;
 let faceMesh, camera;
 let mouthOpen = false;
 let lastBlow = 0;
-const THRESH = 28;
 let camReady = false;
+let accReady = false;
+let tiltBoost = 0;
+const THRESH = 22;
+const EFFORT_NEEDED = 100;
+let candleEffort = [0, 0, 0];
 
 function startAll() {
   document.getElementById('startBtn').classList.add('hidden);
-  startMic().then(() => startCam()).catch(e => {
+  const micPromise = startMic();
+  const camPromise = startCam();
+  startAccel();
+  Promise.all([micPromise, camPromise]).catch(e => {
     document.getElementById('msg').textContent = 'Erro: ' + e.message;
   });
 }
@@ -76,6 +89,7 @@ function startAll() {
 async function startMic() {
   micStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
   audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') await audioCtx.resume();
   const src = audioCtx.createMediaStreamSource(micStream);
   analyser = audioCtx.createAnalyser();
   analyser.fftSize = 512;
@@ -92,29 +106,81 @@ function loopAudio() {
   const end = Math.floor(dataArray.length * 0.35);
   for (let i = start; i < end; i++) sum += dataArray[i];
   const avg = sum / (end - start);
-  const fill = Math.min(100, (avg / 60) * 100);
+  const fill = Math.min(100, (avg / 55) * 100);
   document.getElementById('blowFill').style.width = fill + '%';
   const now = Date.now();
-  if (avg > THRESH && (mouthOpen || !camReady) && now - lastBlow > 900) {
-    lastBlow = now;
-    extinguishOne();
+  const blowing = avg > THRESH && (mouthOpen || !camReady);
+  if (blowing) {
+    let gain = 1;
+    if (avg > 45) gain = 1.8;
+    else if (avg > 35) gain = 1.3;
+    gain += tiltBoost;
+    for (let c = 0; c < TOTAL; c++) {
+      if (candleEffort[c] < EFFORT_NEEDED) {
+        candleEffort[c] += gain;
+        updateFlame(c);
+        break;
+      }
+    }
+    document.getElementById('effortFill').style.width = Math.min(100, (candleEffort[blown] / EFFORT_NEEDED) * 100) + '%';
+    if (candleEffort[blown] >= EFFORT_NEEDED && now - lastBlow > 700) {
+      lastBlow = now;
+      extinguishOne();
+    }
+  } else {
+    for (let c = 0; c < TOTAL; c++) {
+      if (candleEffort[c] > 0 && candleEffort[c] < EFFORT_NEEDED) {
+        candleEffort[c] = Math.max(0, candleEffort[c] - 0.4);
+        updateFlame(c);
+      }
+    }
+    if (blown < TOTAL) {
+      document.getElementById('effortFill').style.width = Math.min(100, (candleEffort[blown] / EFFORT_NEEDED) * 100) + '%';
+    }
   }
   requestAnimationFrame(loopAudio);
 }
 
+function updateFlame(c) {
+  const flame = document.getElementById('f' + (c + 1));
+  if (!flame || flame.classList.contains('out')) return;
+  const p = candleEffort[c] / EFFORT_NEEDED;
+  if (p > 0.6) flame.className = 'flame struggling';
+  else if (p > 0.25) flame.className = 'flame flicker';
+  else flame.className = 'flame flicker';
+  flame.style.transform = 'translateX(-50%) scale(' + (1 - p * 0.55) + ')';
+  flame.style.opacity = 1 - p * 0.45;
+}
+
+function startAccel() {
+  if (!window.DeviceMotionEvent) return;
+  const handler = function(e) {
+    accReady = true;
+    document.getElementById('accDot').classList.add('on);
+    const ay = e.accelerationIncludingGravity ? e.accelerationIncludingGravity.y : 0;
+    tiltBoost = Math.max(0, Math.min(1.2, (Math.abs(ay) - 6) / 8));
+  };
+  window.addEventListener('devicemotion', handler);
+  if (typeof DeviceMotionEvent !== 'undefined' && DeviceMotionEvent.requestPermission) {
+    DeviceMotionEvent.requestPermission().then(function(state) {
+      if (state !== 'granted') window.removeEventListener('devicemotion', handler);
+    }).catch(function() {});
+  }
+}
+
 async function startCam() {
   try {
-    if (typeof FaceMesh === 'undefined' || typeof Camera === 'undefined') throw new Error('MediaPipe indisponível);
+    if (typeof FaceMesh === 'undefined' || typeof Camera === 'undefined') throw new Error('MediaPipe indisponivel);
     const video = document.getElementById('camVideo);
-    faceMesh = new FaceMesh({ locateFile: f => 'https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/' + f });
+    faceMesh = new FaceMesh({ locateFile: function(f) { return 'https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/' + f; } });
     faceMesh.setOptions({ maxNumFaces: 1, refineLandmarks: true, minDetectionConfidence: 0.5, minTrackingConfidence: 0.5 });
     faceMesh.onResults(onFace);
-    camera = new Camera(video, { onFrame: async () => { await faceMesh.send({ image: video }); }, width: 320, height: 240 });
+    camera = new Camera(video, { onFrame: async function() { await faceMesh.send({ image: video }); }, width: 320, height: 240 });
     await camera.start();
     document.getElementById('camDot').classList.add('on);
     camReady = true;
   } catch (e) {
-    document.getElementById('msg').textContent = 'Câmera falhou, modo só microfone ativo.';
+    document.getElementById('msg').textContent = 'Camera falhou, modo so microfone ativo.';
     camReady = false;
   }
 }
@@ -135,17 +201,21 @@ function extinguishOne() {
   if (blown >= TOTAL) return;
   const id = 'f' + (blown + 1);
   const flame = document.getElementById(id);
-  flame.classList.add('out);
+  flame.className = 'flame out';
+  flame.style.transform = 'translateX(-50%) scaleY(0.3)';
+  flame.style.opacity = '0.5';
   const smoke = document.createElement('div);
   smoke.className = 'smoke';
   flame.parentElement.appendChild(smoke);
-  setTimeout(() => smoke.remove(), 1600);
+  setTimeout(function() { smoke.remove(); }, 1600);
   blown++;
-  document.getElementById('msg').textContent = blown === TOTAL ? 'Parabéns!' : 'Velinha ' + blown + ' apagada! Mais ' + (TOTAL - blown);
+  candleEffort[blown] = 0;
+  document.getElementById('effortFill').style.width = '0%';
+  document.getElementById('msg').textContent = blown === TOTAL ? 'Parabens!' : 'Velinha ' + blown + ' apagada! Mais ' + (TOTAL - blown);
   if (blown === TOTAL) {
     launchConfetti();
-    setTimeout(() => {
-      document.getElementById('msg').textContent = 'Feliz aniversário, meu amor!';
+    setTimeout(function() {
+      document.getElementById('msg').textContent = 'Feliz aniversario, meu amor!';
       document.getElementById('title').textContent = 'Te amo!';
     }, 2500);
   }
@@ -153,7 +223,8 @@ function extinguishOne() {
 
 function launchConfetti() {
   const cv = document.getElementById('confettiCanvas);
-  cv.width = window.innerWidth; cv.height = window.innerHeight;
+  cv.width = window.innerWidth;
+  cv.height = window.innerHeight;
   const ctx = cv.getContext('2d);
   const parts = [];
   const colors = ['#ff6b9d','#ffd166','#06d6a0','#4fc3f7','#e84393','#fff'];
@@ -163,7 +234,7 @@ function launchConfetti() {
   let frame = 0;
   (function tick() {
     ctx.clearRect(0,0,cv.width,cv.height);
-    parts.forEach(p => {
+    parts.forEach(function(p) {
       p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.rot += p.vr;
       ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot*Math.PI/180);
       ctx.fillStyle = p.c; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); ctx.restore();
@@ -173,7 +244,7 @@ function launchConfetti() {
   })();
 }
 
-document.getElementById('msg').textContent = 'Toque em iniciar, autorize mic e câmera, e sopre!';
+document.getElementById('msg').textContent = 'Toque em iniciar, autorize mic e camera, e sopre!';
 </script>
 </body>
 </html>
